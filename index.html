@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power BI in 30 Days — Learning Calendar</title>
+  <meta name="description" content="Interactive 30-day Power BI learning calendar with detailed study guides." />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; background: #0f0f12; }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const SESSIONS = [
+      {
+        id: 1, week: 1, day: "Wed", date: "Apr 1",
+        title: "Setup & First Report",
+        phase: "Foundations",
+        hours: 5,
+        topics: [
+          "Install Power BI Desktop",
+          "Explore interface: Report / Data / Model views",
+          "Connect to sample Excel/CSV dataset",
+          "Build first bar chart, pie chart & table visual",
+          "Save and export as .pbix"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Installation & Interface Tour",
+            steps: [
+              "Download Power BI Desktop from Microsoft Store (free). Sign up for a free Power BI account at app.powerbi.com if you want cloud features later.",
+              "Open Power BI Desktop. You'll see three views at the left: Report (canvas where visuals go), Data (see raw table data), and Model (see table relationships). Click each one to understand what they show.",
+              "Explore the ribbon: Home tab has 'Get Data', 'Transform Data', and visual insertion buttons. The Visualizations pane (right side) is where you pick chart types. The Fields pane lists all your table columns.",
+              "Key concept: Everything in Power BI flows as: Get Data → Transform → Model → Visualise → Share. Today you'll do the first four steps."
+            ]
+          },
+          {
+            time: "Hour 2 — Load Your First Dataset",
+            steps: [
+              "Go to Home → Get Data → Excel/CSV. Download Microsoft's 'AdventureWorks Sales' sample from their documentation site, or use any sales CSV from Kaggle.",
+              "When the Navigator window appears, preview the tables. Select the ones you need (e.g., Sales, Products). Click 'Load' for now (not Transform — we'll learn that in Session 2).",
+              "Switch to the Data view (left sidebar). Verify your data loaded correctly — check column names, data types (look for the icons next to column headers: ABC = text, 123 = number, calendar = date).",
+              "If any column has the wrong type (e.g., dates showing as text), right-click the column header → Change Type. This is crucial — wrong types cause errors in calculations later."
+            ]
+          },
+          {
+            time: "Hour 3 — Build Your First Visuals",
+            steps: [
+              "Switch to Report view. Click on a blank area of the canvas. In the Visualizations pane, click the bar chart icon. Then drag 'Product Category' to the Axis field and 'Sales Amount' to the Values field. You've just made your first chart.",
+              "Click a blank area again. Now create a Pie Chart: drag 'Region' to Legend and 'Sales Amount' to Values. Resize it by dragging the corners.",
+              "Create a Table visual: click the table icon, drag in 'Product Name', 'Sales Amount', 'Quantity'. This shows raw data in tabular form.",
+              "Create a Card visual: click the card icon (looks like '123'), drag 'Sales Amount' into it. This shows a single big number — great for KPIs. Format it: click the paint roller icon → change font size, add a label.",
+              "Key concept: Every visual has 'field wells' — Axis, Values, Legend, Tooltips. Dragging columns into different wells changes what the visual shows. Experiment by moving fields around."
+            ]
+          },
+          {
+            time: "Hour 4 — Formatting & Interactions",
+            steps: [
+              "Click any chart → click the Format pane (paint roller icon). Explore: Title (rename it, change font), Data labels (show values on bars), Colours (change bar colours), Legend position.",
+              "Click on a bar in your bar chart — notice how ALL other visuals on the page filter automatically? This is called cross-filtering and it's one of Power BI's most powerful features.",
+              "Try clicking different bars/slices and watch the other visuals change. This interactivity happens automatically — no code needed.",
+              "Add a Slicer: click the slicer icon, drag 'Year' or 'Region' into it. Now you have a dropdown/button filter that controls the entire page."
+            ]
+          },
+          {
+            time: "Hour 5 — Save, Practice & Explore",
+            steps: [
+              "Save your file: File → Save As → choose a location. The file extension is .pbix — this is your Power BI project file.",
+              "Practice: Delete all your visuals (select + Delete key) and rebuild the same dashboard from memory. Repetition builds muscle memory with the interface.",
+              "Explore the Insert tab: try adding a Text Box for a report title, add shapes or images for branding.",
+              "Checkpoint: You should now be comfortable with loading data, creating 4+ visual types (bar, pie, table, card, slicer), basic formatting, and understanding cross-filtering. If anything feels unclear, redo it before Session 2."
+            ]
+          }
+        ],
+        exercise: "Download Microsoft's AdventureWorks sample → build a sales overview page with 3 visuals.",
+        resources: ["Microsoft Learn: Get started with Power BI Desktop", "Guy in a Cube: Power BI Beginner Series"]
+      },
+      {
+        id: 2, week: 1, day: "Fri", date: "Apr 3",
+        title: "Power Query Essentials",
+        phase: "Foundations",
+        hours: 5,
+        topics: [
+          "Power Query Editor deep dive",
+          "Data types, column profiling, quality checks",
+          "Remove nulls, errors, duplicates",
+          "Split & merge columns",
+          "Applied Steps — understand the M code behind them"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Understanding Power Query",
+            steps: [
+              "Power Query is the ETL (Extract, Transform, Load) engine inside Power BI. Think of it as the 'data cleaning kitchen' — raw messy data goes in, clean structured data comes out.",
+              "Open your .pbix from Session 1 → Home → Transform Data. This opens the Power Query Editor. The left pane shows Queries (your tables), the middle shows data preview, the right shows Applied Steps.",
+              "Key concept: Every action you take in Power Query is recorded as a 'step' in Applied Steps (right panel). These steps run in order every time you refresh data. You can click any step to go back to that point — this is non-destructive editing.",
+              "Enable Column Profile: View tab → tick 'Column quality', 'Column distribution', and 'Column profile'. Change 'Column profiling based on' to 'Entire data set' (default only checks top 1000 rows)."
+            ]
+          },
+          {
+            time: "Hour 2 — Data Types & Quality",
+            steps: [
+              "With Column Profile enabled, look at the bar above each column. Green = valid, red = errors, grey = empty/null. This instantly shows you data quality issues.",
+              "Click on different columns. The bottom panel shows Value Distribution (how many of each value), statistics (min/max/avg for numbers), and empty/error counts.",
+              "Fix data types: Select a column → Transform tab → Data Type dropdown. Common fixes: dates stored as text → Date, prices stored as text → Decimal Number, IDs that should be text but loaded as numbers → Text.",
+              "Why types matter: Wrong types cause silent failures. A 'date' stored as text can't be used in time intelligence. A 'number' stored as text can't be summed. Always check types first."
+            ]
+          },
+          {
+            time: "Hour 3 — Cleaning Operations",
+            steps: [
+              "Remove duplicates: Select column(s) → Home → Remove Rows → Remove Duplicates. Use on ID columns to ensure uniqueness.",
+              "Handle nulls: Select column → Transform → Replace Values → replace 'null' with a default (e.g., 0, 'Unknown'). Or right-click column → Remove Empty.",
+              "Remove error rows: Home → Remove Rows → Remove Errors. Check which rows had errors first by filtering for errors (dropdown arrow → filter).",
+              "Trim & Clean text: Select text column → Transform → Format → Trim (removes leading/trailing spaces) and Clean (removes non-printable characters). These invisible issues cause joins to fail silently later."
+            ]
+          },
+          {
+            time: "Hour 4 — Split, Merge & Rename",
+            steps: [
+              "Split column: Select a column like 'Full Name' → Transform → Split Column → By Delimiter (e.g., space). This creates two columns. Rename them to 'First Name' and 'Last Name'.",
+              "Merge columns: Select multiple columns (Ctrl+click) → Transform → Merge Columns. Choose a separator (comma, space, custom). Useful for creating full addresses from parts.",
+              "Rename columns: Double-click any column header to rename. Use clear, consistent naming convention and stick to it throughout your model.",
+              "Reorder columns: Drag column headers to rearrange. Put IDs first, then descriptive columns, then measures. This makes your model easier to navigate."
+            ]
+          },
+          {
+            time: "Hour 5 — Applied Steps & M Code Basics",
+            steps: [
+              "Look at the Applied Steps panel (right side). Click through each step — watch the data preview change. Each step is a transformation recorded in order.",
+              "Click the gear icon next to any step to modify it. Right-click a step to rename, delete, or move it. Deleting a middle step may break later steps — Power Query will warn you.",
+              "Click the formula bar (View → tick Formula Bar). You'll see the M code for the selected step. You don't need to write M code yet, but reading it helps you understand what each step does.",
+              "Practice: Load a new messy CSV (find one on Kaggle) and clean it entirely in Power Query. When done, click 'Close & Apply' to load cleaned data into your model."
+            ]
+          }
+        ],
+        exercise: "Take a messy Kaggle dataset → clean it entirely in Power Query (no Excel pre-processing).",
+        resources: ["Microsoft Learn: Shape & combine data", "ExcelIsFun: Power Query playlist"]
+      },
+      {
+        id: 3, week: 1, day: "Sat", date: "Apr 4",
+        title: "Advanced Transforms",
+        phase: "Foundations",
+        hours: 5,
+        topics: [
+          "Append queries (union tables)",
+          "Merge queries (joins — left, inner, full)",
+          "Pivot / Unpivot columns",
+          "Conditional columns & custom columns",
+          "Parameters in Power Query"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Append Queries (Stacking Tables)",
+            steps: [
+              "Append = stacking rows from two or more tables vertically (like SQL UNION). Use when you have the same data split across files, e.g., Jan_Sales.csv, Feb_Sales.csv, Mar_Sales.csv.",
+              "Load 2-3 similar CSV files. In Power Query: Home → Append Queries → Append Two/Three Tables. Choose the tables. The result stacks them into one.",
+              "Column names must match exactly for clean appends. If one file has 'Sales_Amount' and another has 'SalesAmount', they'll appear as separate columns. Fix naming first.",
+              "Pro tip: For many files from a folder, use Home → Get Data → Folder. Power Query will combine all files automatically — extremely powerful for monthly reports."
+            ]
+          },
+          {
+            time: "Hour 2 — Merge Queries (Joining Tables)",
+            steps: [
+              "Merge = combining columns from two tables based on a matching column (like SQL JOIN). This is how you connect Orders to Products using Product_ID.",
+              "Home → Merge Queries. Pick the primary table (left), the lookup table (right), select the matching column in both. Choose Join Kind.",
+              "Join types: Left Outer (keep all left rows, match right where possible — most common), Inner (only matching rows), Full Outer (all rows from both), Left Anti (left rows with NO match — great for finding missing data).",
+              "After merging, click the expand arrows icon in the new column header → select which columns to bring in. Untick 'Use original column name as prefix' for cleaner names."
+            ]
+          },
+          {
+            time: "Hour 3 — Pivot & Unpivot",
+            steps: [
+              "Unpivot turns columns into rows. If you have months as columns (Jan, Feb, Mar with sales values), select those columns → Transform → Unpivot Columns. You get 'Attribute' (month name) and 'Value' (sales number). This converts spreadsheet-style reports into proper flat tables.",
+              "Pivot is the opposite — turns row values into columns. Select the column whose values become headers → Transform → Pivot Column → pick the values column.",
+              "When to use which: Unpivot when you receive wide, spreadsheet-style data. Pivot when you need to restructure for specific layouts. You'll unpivot far more often.",
+              "Practice: Create an Excel file with months as columns and products as rows. Load it into Power Query and unpivot it into a clean Date/Product/Value format."
+            ]
+          },
+          {
+            time: "Hour 4 — Conditional & Custom Columns",
+            steps: [
+              "Conditional Column: Add Column → Conditional Column. Creates IF/THEN/ELSE logic. Example: if Sales > 1000 then 'High', else if > 500 then 'Medium', else 'Low'.",
+              "Custom Column: Add Column → Custom Column. Write M formulas. Examples: [Price] * [Quantity] for a total, Text.Upper([Name]) to uppercase, Date.Year([OrderDate]) to extract year.",
+              "Index Column: Add Column → Index Column → From 1. Gives each row a unique number — useful as a surrogate key.",
+              "Column From Examples: Add Column → Column From Examples. Type a few example values and Power BI figures out the pattern. Amazing for extracting parts of messy text without writing formulas."
+            ]
+          },
+          {
+            time: "Hour 5 — Parameters & Best Practices",
+            steps: [
+              "Parameters: Home → Manage Parameters → New Parameter. Create a text parameter for file paths or filter values. Makes reports dynamic without editing queries.",
+              "Best practices: (1) Do ALL cleaning in Power Query, not in DAX. (2) Remove columns you don't need — less data = faster reports. (3) Name your queries and steps clearly. (4) Disable loading for helper/staging queries.",
+              "Performance tip: Avoid loading millions of rows if you only need aggregated data. Use Group By (Transform → Group By) to pre-aggregate in Power Query when possible.",
+              "Final exercise: Take two related datasets, merge them, add a conditional column for segmentation, unpivot any wide columns, and create a clean output table."
+            ]
+          }
+        ],
+        exercise: "Merge two related tables (e.g., Orders + Products), unpivot a crosstab report into a flat table.",
+        resources: ["SQLBI: Power Query best practices", "Curbal: Merge queries tutorial"]
+      },
+      {
+        id: 4, week: 2, day: "Wed", date: "Apr 8",
+        title: "Data Modelling",
+        phase: "DAX & Modelling",
+        hours: 5,
+        topics: [
+          "Star schema: fact vs dimension tables",
+          "Create & manage relationships",
+          "Cardinality (1:N, M:N) & cross-filter direction",
+          "Active vs inactive relationships",
+          "Hide columns, organize fields into folders"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Star Schema Concepts",
+            steps: [
+              "A Star Schema has a central Fact Table (transactions/events with numbers you measure: revenue, quantity) surrounded by Dimension Tables (descriptive lookups: Products, Customers, Dates).",
+              "Fact tables are tall and narrow (millions of rows, few columns: IDs + measures). Dimension tables are short and wide (thousands of rows, many descriptive columns).",
+              "Why star schema? It makes Power BI fast and DAX simple. A single flat table works but is slower and harder to manage. Always aim for star schema.",
+              "Identify in your dataset: Which table has transactional rows? That's your fact table. Which tables describe WHO/WHAT/WHEN/WHERE? Those are dimensions."
+            ]
+          },
+          {
+            time: "Hour 2 — Building Relationships",
+            steps: [
+              "Switch to Model view. You'll see tables as boxes. If Power BI auto-detected relationships, lines connect them.",
+              "Create a relationship: Drag a column from one table to the matching column in another (e.g., Product_ID in FactSales to Product_ID in DimProduct).",
+              "Double-click the relationship line to edit. You'll see: Cardinality (1:Many is most common), Cross Filter Direction (Single = dimension filters fact, Both = bidirectional).",
+              "Rule: Relationships flow from Dimension (1-side) to Fact (many-side). The '1' side is the lookup, the '*' side is the transaction table."
+            ]
+          },
+          {
+            time: "Hour 3 — Cardinality & Cross-Filter Deep Dive",
+            steps: [
+              "One-to-Many (1:*): Most common. DimProduct has 1 row per product, FactSales has many rows per product.",
+              "Many-to-Many (*:*): Avoid if possible. Happens when neither side has unique values. Often means you need a bridge table.",
+              "Cross-filter 'Single' (default) means dimension filters fact. 'Both' (bidirectional) means they filter each other — use sparingly as it causes unexpected results and hurts performance.",
+              "Practice: Create a model with FactSales, DimProduct, DimCustomer, and DimDate. All relationships: 1:Many, single direction, from dimensions to fact."
+            ]
+          },
+          {
+            time: "Hour 4 — Date Table & Active/Inactive Relationships",
+            steps: [
+              "Every model needs a proper Date Table. Create one: Modeling tab → New Table → DateTable = CALENDAR(DATE(2020,1,1), DATE(2025,12,31)). Add columns for Year, Month, Quarter.",
+              "Mark as date table: Select table → Table tools → Mark as date table → choose the date column. This unlocks time intelligence functions.",
+              "Active vs Inactive: Only ONE active relationship between two tables. If FactSales has OrderDate and ShipDate, both relate to DimDate, but only one is active. Use USERELATIONSHIP() in DAX for the inactive one.",
+              "Delete poorly auto-detected relationships. Rebuild manually to ensure star schema correctness."
+            ]
+          },
+          {
+            time: "Hour 5 — Organizing Your Model",
+            steps: [
+              "Hide columns users don't need: right-click column → Hide. Hidden columns work in DAX but won't clutter the Fields pane. Hide all ID/key columns.",
+              "Create Display Folders: In Model view, select a table → Properties → create folders to group related columns.",
+              "Rename tables and columns to be user-friendly: 'DimProduct' → 'Products', 'product_category_name' → 'Product Category'.",
+              "Checkpoint: Your model should look like a clean star. No circular relationships, no unnecessary many-to-many. Screenshot your model for reference."
+            ]
+          }
+        ],
+        exercise: "Model a 4-table star schema: FactSales + DimProduct + DimDate + DimCustomer. Set all relationships correctly.",
+        resources: ["SQLBI: Star schema concepts", "Microsoft Learn: Model relationships"]
+      },
+      {
+        id: 5, week: 2, day: "Fri", date: "Apr 10",
+        title: "DAX Fundamentals",
+        phase: "DAX & Modelling",
+        hours: 5,
+        topics: [
+          "Calculated columns vs measures — when to use which",
+          "SUM, AVERAGE, COUNT, DISTINCTCOUNT, DIVIDE",
+          "Row context vs filter context (THE key concept)",
+          "FORMAT function for display",
+          "Implicit vs explicit measures"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Calculated Columns vs Measures",
+            steps: [
+              "Calculated Column: Computed row-by-row at refresh, stored in the table. Created in Data view: Table Tools → New Column. Example: Profit = [Revenue] - [Cost]. Use for categorisation, values that appear in slicers.",
+              "Measure: Computed on-the-fly based on current filter context. Created via Table Tools → New Measure. Example: Total Sales = SUM(FactSales[Revenue]). Use for aggregations, KPIs — anything that should change with slicers.",
+              "Rule: If you need it in a slicer → Calculated Column. If it should react to filters → Measure. When in doubt, Measure.",
+              "Measures don't add rows or columns. They exist as formulas evaluated when used in a visual. This makes them memory-efficient."
+            ]
+          },
+          {
+            time: "Hour 2 — Core Aggregation Functions",
+            steps: [
+              "SUM(column): Adds all values. Total Revenue = SUM(FactSales[Revenue]). In a bar chart by Product, SUM automatically totals per product — filter context in action.",
+              "AVERAGE(column): Mean of values. DISTINCTCOUNT(column): Counts unique values — essential for avoiding double-counting.",
+              "COUNTROWS(table): Counts rows in a table — more reliable than COUNT. Example: Order Count = COUNTROWS(FactSales).",
+              "DIVIDE(numerator, denominator, alternative): Safe division. Returns 0 instead of error when denominator is 0. ALWAYS use DIVIDE instead of the / operator."
+            ]
+          },
+          {
+            time: "Hour 3 — Row Context vs Filter Context (CRITICAL)",
+            steps: [
+              "Row Context: Exists in calculated columns. When you write Profit = [Revenue] - [Cost], DAX knows which row's Revenue and Cost to use because it iterates each row.",
+              "Filter Context: Exists when a measure evaluates inside a visual. Total Sales = SUM(Sales[Amount]) in a bar chart by Country — Power BI filters Sales to each country before summing.",
+              "Key insight: Slicers, page filters, visual filters, cross-filters — they all modify filter context. Every measure recalculates when context changes.",
+              "This is THE concept. Put the same measure in different visuals with different groupings. Watch how the same formula gives different numbers because the context differs."
+            ]
+          },
+          {
+            time: "Hour 4 — Practice Creating Measures",
+            steps: [
+              "Create these: Total Revenue, Total Profit, Order Count, Unique Customers, Avg Revenue Per Order = DIVIDE([Total Revenue], [Order Count], 0), Profit Margin % = DIVIDE([Total Profit], [Total Revenue], 0).",
+              "FORMAT function: FORMAT([Profit Margin %], '0.0%') converts 0.235 to '23.5%'. But prefer Modeling tab → Format dropdown for measures — FORMAT returns text which can't be used in further calculations.",
+              "Put measures in Card visuals for single numbers, then in a Matrix with Product Category on rows — watch each measure calculate per category.",
+              "Organize: Create a 'Measures' table (New Table → Measures = {0}, hide the column). Move all measures there to keep them separate from data."
+            ]
+          },
+          {
+            time: "Hour 5 — Implicit vs Explicit & Best Practices",
+            steps: [
+              "Implicit measure: Dragging 'Revenue' into a visual auto-sums it. Quick but not reusable, not controllable, and considered bad practice for serious work.",
+              "Explicit measure: A DAX formula you write. Reusable, composable (use inside other measures), and gives full control.",
+              "Best practice: ALWAYS create explicit measures. Never rely on implicit aggregation. This is non-negotiable for intermediate-level Power BI.",
+              "Homework: Ensure you have 6+ explicit measures. Put Total Sales in a visual grouped by Year → Month. If you understand why numbers change at each level, you understand filter context."
+            ]
+          }
+        ],
+        exercise: "Create 8 measures: Total Sales, Avg Order Value, # Customers, # Products Sold, Profit Margin %, etc.",
+        resources: ["SQLBI: Intro to DAX (free video course)", "dax.guide — bookmark this"]
+      },
+      {
+        id: 6, week: 2, day: "Sat", date: "Apr 11",
+        title: "DAX: CALCULATE & Time Intelligence",
+        phase: "DAX & Modelling",
+        hours: 5,
+        topics: [
+          "CALCULATE — the most important DAX function",
+          "FILTER, ALL, ALLEXCEPT modifiers",
+          "Date table creation (CALENDAR / CALENDARAUTO)",
+          "TOTALYTD, TOTALMTD, SAMEPERIODLASTYEAR",
+          "DATEADD, DATESYTD, PARALLELPERIOD"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — CALCULATE: The King of DAX",
+            steps: [
+              "CALCULATE(expression, filter1, filter2, ...) evaluates an expression in a MODIFIED filter context. It's the most important DAX function.",
+              "Example: Sales in UK = CALCULATE([Total Sales], DimCustomer[Country] = \"UK\"). Forces the Country filter to UK regardless of active slicers.",
+              "Without CALCULATE, measures react to whatever filters are active. With CALCULATE, you override, add, or remove filters.",
+              "Think of CALCULATE as: 'Give me [this number] BUT in [this specific context]'. Total Sales BUT only for UK. Total Sales BUT for all years."
+            ]
+          },
+          {
+            time: "Hour 2 — Filter Modifiers: ALL, ALLEXCEPT, FILTER",
+            steps: [
+              "ALL(table/column): Removes all filters. % of Total = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(DimProduct))). Denominator ignores Product filter → gives grand total.",
+              "ALLEXCEPT(table, column): Removes all filters EXCEPT specified columns. % of Category = DIVIDE([Total Sales], CALCULATE([Total Sales], ALLEXCEPT(DimProduct, DimProduct[Category]))).",
+              "FILTER(table, condition): Row-level filtering. High Value Sales = CALCULATE([Total Sales], FILTER(FactSales, FactSales[Amount] > 1000)).",
+              "Practice these three patterns: % of Grand Total (ALL), % of Parent (ALLEXCEPT), Filtered Subset (FILTER). They cover most reporting needs."
+            ]
+          },
+          {
+            time: "Hour 3 — Building a Proper Date Table",
+            steps: [
+              "Create: DateTable = ADDCOLUMNS(CALENDAR(DATE(2020,1,1), DATE(2026,12,31)), \"Year\", YEAR([Date]), \"Month\", FORMAT([Date], \"MMMM\"), \"Month Number\", MONTH([Date]), \"Quarter\", \"Q\" & FORMAT([Date], \"Q\")).",
+              "Mark it: Select DateTable → Table Tools → Mark as date table → choose [Date] column.",
+              "Create relationship: Drag DateTable[Date] to FactSales[OrderDate]. 1:Many, single direction.",
+              "Why custom? Auto date tables are hidden and limited. Custom lets you add fiscal years, holidays, and is required for reliable time intelligence."
+            ]
+          },
+          {
+            time: "Hour 4 — Time Intelligence Functions",
+            steps: [
+              "YTD Sales = TOTALYTD([Total Sales], DateTable[Date]). Running total from Jan 1 to current date context. TOTALMTD resets each month.",
+              "Last Year Sales = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(DateTable[Date])). Shows same period last year.",
+              "YoY Growth = DIVIDE([Total Sales] - [Last Year Sales], [Last Year Sales], 0). Combine measures for growth metrics.",
+              "DATEADD(DateTable[Date], -1, YEAR): More flexible than SAMEPERIODLASTYEAR. Shift by -1 month, quarter, etc. Use inside CALCULATE."
+            ]
+          },
+          {
+            time: "Hour 5 — Build a Time Intelligence Report",
+            steps: [
+              "Create a Matrix: Rows = Year + Month, Values = Total Sales, YTD Sales, Last Year Sales, YoY Growth %.",
+              "Add a Line Chart: Axis = Month, Values = Total Sales + Last Year Sales overlaid. Two lines for comparison.",
+              "Conditional formatting on YoY Growth: Red for negative, Green for positive.",
+              "Test: Click different years in a slicer — verify YTD resets, Last Year pulls correct period, growth % makes sense."
+            ]
+          }
+        ],
+        exercise: "Build a YoY comparison report: This Year vs Last Year sales with % change, using a proper date table.",
+        resources: ["SQLBI: CALCULATE deep dive", "Pragmatic Works: Time Intelligence"]
+      },
+      {
+        id: 7, week: 3, day: "Wed", date: "Apr 15",
+        title: "Visualisation Mastery",
+        phase: "Visuals & Intermediate",
+        hours: 5,
+        topics: [
+          "Chart selection guide (when to use what)",
+          "Conditional formatting (color scales, icons, rules)",
+          "Drill-through pages",
+          "Bookmarks & buttons for navigation",
+          "Custom tooltips"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Choosing the Right Chart",
+            steps: [
+              "Bar/Column: Comparing categories. Use horizontal bars when labels are long. Line: Trends over time. Don't use for categories.",
+              "Pie/Donut: Part-of-whole with 2-5 categories ONLY. More than 5? Use stacked bar instead.",
+              "Matrix/Table: Exact numbers, multi-level grouping, when precision matters. Card/KPI: Single headline numbers. Use KPI when you have a target.",
+              "Scatter: Relationship between two measures. Treemap: Hierarchical part-of-whole with drill-down capability."
+            ]
+          },
+          {
+            time: "Hour 2 — Conditional Formatting",
+            steps: [
+              "Select Table/Matrix → click a value field → dropdown → Conditional formatting. Types: Background color, Font color, Data bars, Icons.",
+              "Color scales: Gradient (green to red for margins). Set min/mid/max colors manually for better control than defaults.",
+              "Rules-based: 'If value >= 0.2 then green, if >= 0.1 then yellow, else red'. More explicit than gradients — use for status indicators.",
+              "Based on another field: Format one column's color based on another measure's value. Example: Color product names by their profit margin."
+            ]
+          },
+          {
+            time: "Hour 3 — Drill-Through Pages",
+            steps: [
+              "Create a new page 'Product Detail'. This hidden page shows detailed info for one product.",
+              "Drag 'Product Name' to Drill-through filters in the Filters pane. Add detailed visuals: monthly trend, customer breakdown, profit analysis.",
+              "On your main page: right-click any product in a chart → Drill through → Product Detail. Power BI navigates filtered to that product. A back button appears automatically.",
+              "This is essential for executive dashboards: summary page for high-level view, drill-through for deep dives."
+            ]
+          },
+          {
+            time: "Hour 4 — Bookmarks & Button Navigation",
+            steps: [
+              "Bookmarks capture page state: active filters, visible visuals, scroll position. View → Bookmarks pane → Add bookmark.",
+              "Use case: Two views of the same page — bar chart view and table view. Bookmark each. Add buttons to switch between them.",
+              "Insert → Button → choose style. Format → Action → Type: Bookmark → select your bookmark. Clicking switches the view.",
+              "Advanced: Toggle between themes, show/hide filter panels, or create presentation-style slideshows within your report."
+            ]
+          },
+          {
+            time: "Hour 5 — Custom Tooltips & Polish",
+            steps: [
+              "Custom tooltip: New page → Page Information → 'Allow use as tooltip' = On, page size = Tooltip. Design a mini-dashboard.",
+              "Assign: On any visual → Format → Tooltip → Type: Report page → select tooltip page. Hovering shows your rich tooltip.",
+              "Polish: Consistent alignment (Format → Align), consistent fonts, meaningful titles, thoughtful colour choices (brand palette or sequential scheme).",
+              "Build a polished 3-page report: Executive Summary, Detailed Analysis, Drill-through Detail. Add navigation and custom tooltips."
+            ]
+          }
+        ],
+        exercise: "Create a 3-page report with navigation buttons, drill-through, and conditional formatting on a matrix.",
+        resources: ["Enterprise DNA: Visualisation tips", "Guy in a Cube: Bookmarks tutorial"]
+      },
+      {
+        id: 8, week: 3, day: "Fri", date: "Apr 17",
+        title: "Intermediate DAX",
+        phase: "Visuals & Intermediate",
+        hours: 5,
+        topics: [
+          "RANKX — dynamic ranking",
+          "TOPN — top/bottom N filtering",
+          "Iterator functions: SUMX, AVERAGEX, MAXX",
+          "Variables: VAR / RETURN pattern",
+          "SWITCH for dynamic measure selection"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — RANKX",
+            steps: [
+              "RANKX(table, expression, [value], [order], [ties]). Product Rank = RANKX(ALL(DimProduct[ProductName]), [Total Sales], , DESC, Dense).",
+              "ALL() in the first argument is crucial — it evaluates across ALL products. Without it, every product ranks #1 in its own row.",
+              "DESC = highest gets rank 1. Dense = no gaps (1,2,3). Skip = gaps for ties (1,2,2,4).",
+              "In a table visual: Show Product Name, Total Sales, Product Rank. Add visual filter: Rank <= 10 for Top 10. Updates dynamically with slicers."
+            ]
+          },
+          {
+            time: "Hour 2 — TOPN & Iterator Functions",
+            steps: [
+              "TOPN(n, table, expression, [order]): Returns top N rows. Use inside CALCULATE to filter to top performers.",
+              "SUMX(table, expression): Row-by-row iterator. Revenue = SUMX(FactSales, FactSales[Price] * FactSales[Quantity]). Calculates per row, then sums.",
+              "AVERAGEX(DimCustomer, [Total Sales]): Average sales PER customer — iterates customers, evaluates Total Sales for each, then averages.",
+              "Key: SUM/AVERAGE work on columns. SUMX/AVERAGEX iterate over tables with row-level logic. Use iterators when calculation involves multiple columns."
+            ]
+          },
+          {
+            time: "Hour 3 — Variables (VAR / RETURN)",
+            steps: [
+              "Pattern: VAR name = expression ... RETURN result. Makes complex DAX readable and efficient.",
+              "Example: YoY Growth = VAR CurrentSales = [Total Sales] VAR PriorSales = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(DateTable[Date])) RETURN DIVIDE(CurrentSales - PriorSales, PriorSales, 0).",
+              "Benefits: Readable (named pieces), efficient (computed once), debuggable (change RETURN to any variable to check values).",
+              "Rule: Any measure with more than one step should use variables. This is an intermediate-level habit that makes your code professional."
+            ]
+          },
+          {
+            time: "Hour 4 — SWITCH for Dynamic Measures",
+            steps: [
+              "Create a disconnected table: Metric Selection = DATATABLE(\"Metric\", STRING, {{\"Revenue\"}, {\"Profit\"}, {\"Units\"}, {\"Margin %\"}}). No relationship to other tables.",
+              "Create slicer from 'Metric' column. Dynamic measure: Selected Metric = SWITCH(SELECTEDVALUE('Metric Selection'[Metric]), \"Revenue\", [Total Sales], \"Profit\", [Total Profit], \"Units\", [Total Units], \"Margin %\", [Profit Margin %], [Total Sales]).",
+              "Put 'Selected Metric' in a bar chart. Picking 'Profit' from slicer switches the entire chart. One chart, four views.",
+              "SWITCH is cleaner than nested IF. The last argument is the default. SELECTEDVALUE returns the single value in current filter context."
+            ]
+          },
+          {
+            time: "Hour 5 — Combining Techniques",
+            steps: [
+              "Build a dashboard combining all four: Ranked table (RANKX) showing Top 10, SWITCH-based dynamic measure, VAR in all measures, a card showing 'Top 5 Average' using AVERAGEX + TOPN.",
+              "Complex measure: Top5Avg = VAR Top5 = TOPN(5, ALL(DimProduct[ProductName]), [Total Sales], DESC) VAR Result = AVERAGEX(Top5, [Total Sales]) RETURN Result.",
+              "Test: Change slicers — rankings and dynamic measures should update correctly. If not, check ALL/ALLEXCEPT usage.",
+              "You should now confidently combine CALCULATE, RANKX, TOPN, iterators, VAR, and SWITCH."
+            ]
+          }
+        ],
+        exercise: "Build a dashboard with a slicer switching between Revenue / Profit / Units via SWITCH + disconnected table.",
+        resources: ["SQLBI: Variables in DAX", "How to Power BI: RANKX tutorial"]
+      },
+      {
+        id: 9, week: 3, day: "Sat", date: "Apr 18",
+        title: "Interactivity & Filtering",
+        phase: "Visuals & Intermediate",
+        hours: 5,
+        topics: [
+          "Slicers: dropdown, list, between, relative date",
+          "Sync slicers across pages",
+          "Edit interactions (control which visuals react)",
+          "Report-level vs page-level vs visual-level filters",
+          "Filter pane customisation"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Slicer Types & Configuration",
+            steps: [
+              "List slicer: Default for text. Style options: Dropdown (saves space) or Tile (modern buttons). Enable 'Select All' in Format → Selection Controls.",
+              "Between slicer: For numbers — creates a range slider. Great for price or quantity filters.",
+              "Relative date slicer: 'Last 30 days' or 'This quarter'. Dynamically updates — essential for live dashboards.",
+              "Hierarchy slicer: Drag Year > Quarter > Month hierarchy. Users expand/collapse levels."
+            ]
+          },
+          {
+            time: "Hour 2 — Syncing Slicers Across Pages",
+            steps: [
+              "Without sync, slicers only affect their own page. Select slicer → View → Sync slicers pane. Grid shows all pages.",
+              "Tick which pages the slicer syncs to (filter icon) and which pages show the slicer (eye icon).",
+              "Strategy: Date slicer = sync everywhere, show everywhere. Product slicer = sync to analysis pages only.",
+              "Create a filter page: All slicers on one page, synced everywhere. Use bookmarks to toggle filter panel visibility."
+            ]
+          },
+          {
+            time: "Hour 3 — Edit Visual Interactions",
+            steps: [
+              "Select visual → Format tab → Edit Interactions. Icons appear on other visuals: Filter (funnel), Highlight (bar), None (circle with line).",
+              "Filter: Completely filters target to matching data. Highlight: Dims non-matching but shows everything. None: Target ignores the source.",
+              "Example: Bar chart + KPI card. Set interaction to 'None' so the card always shows grand total, unaffected by bar clicks.",
+              "Go through EVERY visual on a page and set interactions intentionally — don't accept defaults."
+            ]
+          },
+          {
+            time: "Hour 4 — Filter Hierarchy",
+            steps: [
+              "Three filter levels: Visual (affects one visual), Page (affects entire page), Report (affects everything across all pages).",
+              "Visual filter example: Filter a table to Top 10 by adding Rank measure and filtering <= 10. Users can't see this.",
+              "Page filter example: An 'Electronics' page filtered to Category = Electronics.",
+              "Report filter: Exclude test accounts globally. Use sparingly — hidden report filters are easy to forget about."
+            ]
+          },
+          {
+            time: "Hour 5 — Customisation & Practice",
+            steps: [
+              "Lock filters (lock icon) to prevent viewers from changing. Hide filters (eye icon) from viewer access.",
+              "Rename filter cards to user-friendly names instead of technical column names.",
+              "Exercise: Build a 3-page interactive report with synced slicers, independent KPI cards, locked sensitive filters, and drill-through.",
+              "Test as a user: Click around, change slicers, navigate pages. If it's not intuitive, simplify."
+            ]
+          }
+        ],
+        exercise: "Create a multi-page report with synced date slicer and independent visuals.",
+        resources: ["Microsoft Learn: Filters & slicers", "Curbal: Sync slicers"]
+      },
+      {
+        id: 10, week: 4, day: "Wed", date: "Apr 22",
+        title: "Power BI Service & Security",
+        phase: "Projects & Polish",
+        hours: 5,
+        topics: [
+          "Publish to Power BI Service",
+          "Workspaces, apps, sharing vs permissions",
+          "Row-Level Security (RLS) — define & test roles",
+          "Scheduled refresh & gateway concepts",
+          "Power BI Mobile layout"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Publishing & Service Tour",
+            steps: [
+              "In Desktop: Home → Publish → select 'My Workspace'. Report + dataset upload to cloud.",
+              "Open app.powerbi.com → My Workspace. You'll see a Report and a Dataset — separate objects.",
+              "Click Report — opens in web viewer. Test all interactivity. Everything should work like Desktop.",
+              "Key difference: Desktop for building and complex modelling. Service for viewing, sharing, and light editing."
+            ]
+          },
+          {
+            time: "Hour 2 — Workspaces, Apps & Sharing",
+            steps: [
+              "Workspace = team collaboration space. Create: Workspaces → Create. Add members with roles: Admin, Member, Contributor, Viewer.",
+              "App = read-only packaged version of a workspace. Publish as App for end users — clean interface without workspace clutter.",
+              "Sharing: Click 'Share' → enter emails. View or reshare permissions. Pro license required for recipients (or Premium capacity).",
+              "Reports embed in SharePoint, Teams, or websites. One-click for internal teams."
+            ]
+          },
+          {
+            time: "Hour 3 — Row-Level Security (RLS)",
+            steps: [
+              "RLS restricts data by viewer. UK manager sees only UK data; US manager sees US data — same report, different data.",
+              "Desktop: Modeling → Manage Roles → Create role 'UK Region'. DAX filter: DimCustomer[Country] = \"UK\".",
+              "Test: Modeling → View As → check 'UK Region'. Entire report shows only UK data. Verify all visuals respect it.",
+              "Service: Dataset → Security → assign emails to roles. Users automatically see only their data."
+            ]
+          },
+          {
+            time: "Hour 4 — Scheduled Refresh & Gateway",
+            steps: [
+              "Cloud sources (SharePoint, OneDrive): Dataset → Settings → Scheduled refresh → set times.",
+              "On-premises sources: Need a Data Gateway — bridges local network to Power BI cloud.",
+              "Personal Gateway vs Enterprise: Personal = one user. Enterprise = shared, IT-managed.",
+              "Pro license: Up to 8 refreshes/day. Premium: 48. Most cases need 1-4 daily."
+            ]
+          },
+          {
+            time: "Hour 5 — Mobile Layout & Summary",
+            steps: [
+              "Desktop: View → Mobile layout. Drag visuals onto phone canvas. Cards and simple charts work best on mobile.",
+              "Test: Download Power BI Mobile app. Sign in and test your report on phone.",
+              "Full lifecycle: Desktop (build) → Service (share) → Mobile (consume).",
+              "You now understand the complete Power BI workflow from development to end-user consumption."
+            ]
+          }
+        ],
+        exercise: "Publish report → create RLS role → test in Service using 'View as Role'.",
+        resources: ["Microsoft Learn: Power BI Service", "Guy in a Cube: RLS setup"]
+      },
+      {
+        id: 11, week: 4, day: "Fri", date: "Apr 24",
+        title: "End-to-End Project Build",
+        phase: "Projects & Polish",
+        hours: 5,
+        topics: [
+          "Choose YOUR dataset (Indian stock market data ideal)",
+          "Full pipeline: Import → Clean → Model → DAX → Visuals",
+          "Build 3-4 page dashboard from scratch",
+          "Apply every technique learned so far",
+          "Focus on storytelling with data"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Dataset Selection & Import",
+            steps: [
+              "Choose a dataset you care about — this is your portfolio piece. Indian stock data (NSE/BSE), Kaggle sales data, or Maven Analytics free datasets.",
+              "If using stock data: Get historical OHLCV data for 10-20 stocks. Create a separate CSV for sector/industry mapping.",
+              "Import all files via Get Data. Don't clean yet — just load raw. Check Data view for row counts.",
+              "Plan your model on paper: Which is the fact table? What dimensions? What measures? Plan before building."
+            ]
+          },
+          {
+            time: "Hour 2 — Power Query Cleaning & Modelling",
+            steps: [
+              "Power Query: Fix types, remove nulls, rename columns. Create calculated columns if needed.",
+              "Create Date table. Merge tables needing joins. Remove unnecessary columns.",
+              "Close & Apply. Model view: Set up star schema relationships. Verify no ambiguous joins.",
+              "Hide technical columns. Rename for user-friendliness."
+            ]
+          },
+          {
+            time: "Hour 3 — DAX Measures",
+            steps: [
+              "Create Measures table. Build core measures: totals, averages, ratios. For stocks: Volume, Avg Return, Max/Min Price, Cumulative Return.",
+              "Time intelligence: YTD, MTD, last 30 days average, YoY comparison.",
+              "Ranking: RANKX for top performers. TOPN-based averages.",
+              "SWITCH measure for dynamic metric selection. VAR/RETURN in every multi-step measure."
+            ]
+          },
+          {
+            time: "Hour 4 — Dashboard Design",
+            steps: [
+              "Page 1 — Executive Summary: 4-5 Cards at top, one large chart, one breakdown chart. Scannable in 5 seconds.",
+              "Page 2 — Detailed Analysis: Matrix with conditional formatting, line chart, deep-filter slicers.",
+              "Page 3 — Drill-through Detail: Single item view with monthly trends and contextual info.",
+              "Add synced slicers, navigation buttons, at least one custom tooltip. Set interactions intentionally."
+            ]
+          },
+          {
+            time: "Hour 5 — Storytelling & Review",
+            steps: [
+              "Every dashboard answers a question. Define it and add as a subtitle on Page 1.",
+              "Review flow: Can someone navigate summary → detail → specific item without getting lost?",
+              "Test with fresh eyes: If you have to explain what a chart shows, it needs a better title.",
+              "Save. Don't publish yet — tomorrow you'll optimise and polish."
+            ]
+          }
+        ],
+        exercise: "Build a complete stock tracker or sales dashboard with time intelligence, drill-through, and RLS.",
+        resources: ["Maven Analytics: Free datasets", "Your own stock/financial data"]
+      },
+      {
+        id: 12, week: 4, day: "Sat", date: "Apr 25",
+        title: "Polish, Optimise & Review",
+        phase: "Projects & Polish",
+        hours: 5,
+        topics: [
+          "Performance Analyzer — identify slow visuals",
+          "Reduce model size: remove unused columns",
+          "Design polish: alignment, consistent colours, whitespace",
+          "Mobile-responsive layout",
+          "Template files (.pbit) for reuse"
+        ],
+        guide: [
+          {
+            time: "Hour 1 — Performance Analysis",
+            steps: [
+              "View → Performance Analyzer → Start recording. Interact with your report. Stop recording.",
+              "Sort visuals by duration. Anything over 1000ms is slow. Fix: reduce data points, simplify DAX, remove bidirectional filters.",
+              "Common issues: Too many visuals on one page, high-cardinality slicers, complex iterators on large tables.",
+              "DAX Studio (free) gives advanced insights — but Performance Analyzer handles 80% of optimisation."
+            ]
+          },
+          {
+            time: "Hour 2 — Model Optimisation",
+            steps: [
+              "Review every table in Model view. Remove unused columns in Power Query — not just hide, delete. Less data = faster everything.",
+              "High-cardinality columns take more memory. If a column has 10K unique values but you only group by 50 categories, create a category column.",
+              "Pre-aggregate in Power Query using Group By when visuals only show summaries of millions of rows.",
+              "File size check: File → Properties. Aim under 50MB for basic reports."
+            ]
+          },
+          {
+            time: "Hour 3 — Visual Design Polish",
+            steps: [
+              "Alignment: Select multiple visuals → Format → Align. Well-aligned = 10x more professional.",
+              "Colours: 3-5 max. Set a custom theme. Never use default rainbow. Apply consistently to all charts.",
+              "Whitespace: 30% whitespace feels calmer and more professional than cramming charts everywhere.",
+              "Typography: One font family. Titles = bold 14-16pt. Values = regular 10-12pt. Consistent naming across visuals."
+            ]
+          },
+          {
+            time: "Hour 4 — Mobile Layout & Template",
+            steps: [
+              "View → Mobile layout. Arrange 4-5 most important visuals. Top: KPI cards. Middle: key chart. Bottom: slicer.",
+              "Test on Power BI Mobile app. Verify visuals respond to taps and numbers are readable.",
+              "Save as template: File → Save As → Power BI Template (.pbit). Saves structure without data — reusable with different sources.",
+              "Export to PDF: Review every page. Does it look good without interactivity? This is what stakeholders might print."
+            ]
+          },
+          {
+            time: "Hour 5 — Final Review & Next Steps",
+            steps: [
+              "Publish to Service. Set up RLS if needed. Share the link and ask for feedback.",
+              "Practice a 5-min walkthrough: 'This dashboard shows [question]. Page 1 gives overview. Drilling into [area] shows [detail]. Data refreshes [frequency].'",
+              "Skills check: Power Query ETL, star schema, DAX (CALCULATE, time intelligence, RANKX, SWITCH, VAR), interactive reports, Service operations. All covered.",
+              "What's next for advanced: Calculation groups, composite models, dataflows, paginated reports, Power BI embedded, PL-300 certification. But first — celebrate 60 hours of structured learning."
+            ]
+          }
+        ],
+        exercise: "Optimise project, create mobile layout, export as template. Practice 5-min stakeholder walkthrough.",
+        resources: ["SQLBI: Optimising DAX", "Microsoft Learn: Performance best practices"]
+      }
+    ];
+
+    const PHASE_COLORS = {
+      "Foundations": { accent: "#2E7D32", tag: "#C8E6C9", text: "#1B5E20" },
+      "DAX & Modelling": { accent: "#1565C0", tag: "#BBDEFB", text: "#0D47A1" },
+      "Visuals & Intermediate": { accent: "#E65100", tag: "#FFE0B2", text: "#BF360C" },
+      "Projects & Polish": { accent: "#7B1FA2", tag: "#E1BEE7", text: "#4A148C" }
+    };
+
+    const WEEK_NAMES = ["Week 1 \u2014 Foundations", "Week 2 \u2014 DAX & Modelling", "Week 3 \u2014 Visuals & Intermediate", "Week 4 \u2014 Projects & Polish"];
+
+    function App() {
+      const [selectedSession, setSelectedSession] = useState(null);
+      const [showGuide, setShowGuide] = useState(false);
+      const [expandedHours, setExpandedHours] = useState({});
+      const [completed, setCompleted] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("pbi-progress")) || {}; } catch { return {}; }
+      });
+
+      useEffect(() => {
+        try { localStorage.setItem("pbi-progress", JSON.stringify(completed)); } catch {}
+      }, [completed]);
+
+      const toggleComplete = (id, e) => { e.stopPropagation(); setCompleted(p => ({ ...p, [id]: !p[id] })); };
+      const toggleHour = (i) => setExpandedHours(p => ({ ...p, [i]: !p[i] }));
+      const openSession = (id) => { setSelectedSession(selectedSession === id ? null : id); setShowGuide(false); setExpandedHours({}); };
+
+      const totalDone = Object.values(completed).filter(Boolean).length;
+      const session = selectedSession ? SESSIONS.find(s => s.id === selectedSession) : null;
+      const cl = session ? PHASE_COLORS[session.phase] : null;
+
+      return (
+        <div style={{ fontFamily: "'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif", minHeight: "100vh", background: "linear-gradient(165deg, #0f0f12 0%, #1a1a2e 40%, #16213e 100%)", color: "#e0e0e0", padding: "32px 24px" }}>
+          <div style={{ maxWidth: 920, margin: "0 auto 32px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 6 }}>
+              <div style={{ width: 42, height: 42, borderRadius: 10, background: "linear-gradient(135deg, #f5c542, #f59e42)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 700, color: "#1a1a2e" }}>BI</div>
+              <div>
+                <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, color: "#fff", letterSpacing: "-0.5px" }}>Power BI in 30 Days</h1>
+                <p style={{ margin: 0, fontSize: 13, color: "#888", letterSpacing: "0.5px" }}>WED / FRI / SAT &middot; 5 HRS/SESSION &middot; BEGINNER &rarr; INTERMEDIATE</p>
+              </div>
+            </div>
+            <div style={{ marginTop: 20 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#888", marginBottom: 6 }}>
+                <span>{totalDone}/12 sessions</span><span>{totalDone * 5}/60 hrs</span>
+              </div>
+              <div style={{ height: 6, background: "#2a2a3e", borderRadius: 3, overflow: "hidden" }}>
+                <div style={{ height: "100%", borderRadius: 3, width: `${(totalDone / 12) * 100}%`, background: "linear-gradient(90deg, #f5c542, #f59e42)", transition: "width 0.4s" }} />
+              </div>
+            </div>
+          </div>
+
+          <div style={{ maxWidth: 920, margin: "0 auto" }}>
+            {[1,2,3,4].map(w => (
+              <div key={w} style={{ marginBottom: 28 }}>
+                <h3 style={{ fontSize: 13, fontWeight: 600, color: "#666", textTransform: "uppercase", letterSpacing: "1.5px", margin: "0 0 12px 4px" }}>{WEEK_NAMES[w-1]}</h3>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+                  {SESSIONS.filter(s => s.week === w).map(s => {
+                    const pc = PHASE_COLORS[s.phase]; const done = completed[s.id]; const sel = selectedSession === s.id;
+                    return (
+                      <div key={s.id} onClick={() => openSession(s.id)} style={{ background: sel ? "#2a2a3e" : "#1e1e30", border: `1.5px solid ${sel ? pc.accent : "#2a2a3e"}`, borderRadius: 12, padding: "16px 18px", cursor: "pointer", transition: "all 0.2s", position: "relative", opacity: done ? 0.65 : 1 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                          <div>
+                            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "1px", color: pc.accent, textTransform: "uppercase" }}>{s.day} &middot; {s.date}</span>
+                            <h4 style={{ margin: "6px 0 0", fontSize: 15, fontWeight: 600, color: "#fff", textDecoration: done ? "line-through" : "none" }}>S{s.id}: {s.title}</h4>
+                          </div>
+                          <button onClick={e => toggleComplete(s.id, e)} style={{ width: 26, height: 26, borderRadius: 7, border: `2px solid ${done ? pc.accent : "#444"}`, background: done ? pc.accent : "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s", flexShrink: 0 }}>
+                            {done && <span style={{ color: "#fff", fontSize: 14 }}>{"\u2713"}</span>}
+                          </button>
+                        </div>
+                        <div style={{ display: "inline-block", marginTop: 10, fontSize: 10, fontWeight: 600, padding: "3px 8px", borderRadius: 4, background: pc.tag, color: pc.text }}>{s.phase}</div>
+                        <p style={{ margin: "8px 0 0", fontSize: 12, color: "#888", lineHeight: 1.4 }}>{s.topics.slice(0, 2).join(" \u00b7 ")}{s.topics.length > 2 && " \u2026"}</p>
+                        {sel && <div style={{ position: "absolute", bottom: 8, right: 12, fontSize: 10, color: pc.accent }}>{"\u25BC"} details below</div>}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {session && (
+            <div style={{ maxWidth: 920, margin: "0 auto", background: "#1e1e30", border: `1.5px solid ${cl.accent}`, borderRadius: 14, padding: "28px 28px 24px", animation: "fadeIn 0.25s ease" }}>
+              <style>{`@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`}</style>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18, flexWrap: "wrap", gap: 10 }}>
+                <div>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: cl.accent, letterSpacing: "1px" }}>SESSION {session.id} &middot; {session.day} {session.date} &middot; {session.hours} HRS</span>
+                  <h2 style={{ margin: "4px 0 0", fontSize: 22, fontWeight: 700, color: "#fff" }}>{session.title}</h2>
+                </div>
+                <button onClick={() => setSelectedSession(null)} style={{ background: "none", border: "1px solid #444", color: "#888", borderRadius: 8, padding: "6px 14px", cursor: "pointer", fontSize: 12 }}>Close</button>
+              </div>
+
+              <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+                <button onClick={() => setShowGuide(false)} style={{ padding: "8px 18px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", border: "none", background: !showGuide ? cl.accent : "#252540", color: !showGuide ? "#fff" : "#888" }}>Overview</button>
+                <button onClick={() => { setShowGuide(true); setExpandedHours({}); }} style={{ padding: "8px 18px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", border: "none", background: showGuide ? cl.accent : "#252540", color: showGuide ? "#fff" : "#888" }}>{"\ud83d\udcd6"} Detailed Study Guide</button>
+              </div>
+
+              {!showGuide && (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
+                  <div>
+                    <h5 style={{ margin: "0 0 10px", fontSize: 11, fontWeight: 700, color: "#666", letterSpacing: "1px", textTransform: "uppercase" }}>Topics to Cover</h5>
+                    {session.topics.map((t, i) => (
+                      <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, fontSize: 13, color: "#ccc", lineHeight: 1.45 }}>
+                        <span style={{ color: cl.accent, fontWeight: 700, flexShrink: 0 }}>{"\u2192"}</span>{t}
+                      </div>
+                    ))}
+                  </div>
+                  <div>
+                    <h5 style={{ margin: "0 0 10px", fontSize: 11, fontWeight: 700, color: "#666", letterSpacing: "1px", textTransform: "uppercase" }}>Hands-on Exercise</h5>
+                    <div style={{ background: "#252540", borderRadius: 8, padding: "14px 16px", fontSize: 13, color: "#ccc", lineHeight: 1.55, marginBottom: 18, borderLeft: `3px solid ${cl.accent}` }}>{session.exercise}</div>
+                    <h5 style={{ margin: "0 0 10px", fontSize: 11, fontWeight: 700, color: "#666", letterSpacing: "1px", textTransform: "uppercase" }}>Resources</h5>
+                    {session.resources.map((r, i) => (
+                      <div key={i} style={{ fontSize: 12, color: "#aaa", marginBottom: 6, display: "flex", gap: 6 }}>
+                        <span style={{ color: cl.accent }}>{"\u25C6"}</span>{r}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {showGuide && (
+                <div>
+                  <p style={{ fontSize: 13, color: "#888", marginBottom: 16, lineHeight: 1.5 }}>Click each hour block to expand step-by-step instructions.</p>
+                  {session.guide.map((block, idx) => {
+                    const open = expandedHours[idx];
+                    return (
+                      <div key={idx} style={{ background: open ? "#252545" : "#1a1a35", border: `1px solid ${open ? cl.accent + "66" : "#2a2a3e"}`, borderRadius: 10, marginBottom: 10, overflow: "hidden", transition: "all 0.2s" }}>
+                        <div onClick={() => toggleHour(idx)} style={{ padding: "14px 18px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <div style={{ width: 28, height: 28, borderRadius: 6, background: cl.accent + "22", border: `1.5px solid ${cl.accent}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: cl.accent, flexShrink: 0 }}>{idx + 1}</div>
+                            <span style={{ fontSize: 14, fontWeight: 600, color: "#ddd" }}>{block.time}</span>
+                          </div>
+                          <span style={{ fontSize: 12, color: cl.accent, transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "rotate(0)" }}>{"\u25BC"}</span>
+                        </div>
+                        {open && (
+                          <div style={{ padding: "0 18px 18px 56px" }}>
+                            {block.steps.map((step, si) => (
+                              <div key={si} style={{ fontSize: 13, color: "#bbb", lineHeight: 1.65, marginBottom: 14, paddingLeft: 14, borderLeft: `2px solid ${si === block.steps.length - 1 ? cl.accent : "#333"}` }}>
+                                <span style={{ color: cl.accent, fontWeight: 700, marginRight: 6 }}>{si + 1}.</span>{step}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div style={{ maxWidth: 920, margin: "28px auto 0", textAlign: "center", fontSize: 12, color: "#555" }}>
+            Click any session &middot; Switch between Overview and Detailed Study Guide
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
